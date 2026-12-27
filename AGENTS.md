@@ -62,12 +62,16 @@ npm run dev        # http://127.0.0.1:5173/
 ## Публикация (GitHub Pages)
 
 - Репозиторий: https://github.com/odryaba-cyber/kugushev-art (ветка `main`).
-- Настройка Pages: source = **GitHub Actions**; сайт сейчас
-  **https://odryaba-cyber.github.io/kugushev-art/** (из подпапки).
+- Настройка Pages: source = **GitHub Actions**, Custom domain = `kugushev-art.ru`;
+  сайт: **https://kugushev-art.ru/** (из корня домена, `base: '/'`); прежний
+  `https://odryaba-cyber.github.io/kugushev-art/` перенаправляет на него.
 - Workflow `.github/workflows/deploy.yml`: на push в `main` (и вручную
-  `workflow_dispatch`) → `npm ci` (Node 22) → `npm run build` с
-  `VITE_BASE_PATH=/${{ github.event.repository.name }}/` → upload-pages-artifact
-  → deploy-pages. Отдельная сборка на машине не нужна: платформа собирает сама.
+  `workflow_dispatch`) → `npm ci` (Node 22) → `npm run build` (без
+  `VITE_BASE_PATH`, значит `base: '/'`) → upload-pages-artifact → deploy-pages.
+  Отдельная сборка на машине не нужна: платформа собирает сама.
+- Если сайт нужно временно публиковать без своего домена (на github.io из
+  подпапки): убрать Custom domain в Pages и вернуть `env: VITE_BASE_PATH:
+  /${{ github.event.repository.name }}/` к шагу `npm run build`.
 - Обновить сайт = закоммитить и запушить в `main`, дождаться зелёного run
   (`gh run list`, `gh run watch` или `GET /repos/odryaba-cyber/kugushev-art/actions/runs`).
 - Для пуша нужен GitHub-доступ с правом Contents: write (и Workflows: write,
@@ -75,52 +79,42 @@ npm run dev        # http://127.0.0.1:5173/
   и в remote URL; брать из окружения пользователя (`gh auth login`, `GH_TOKEN`).
   Токены, засвеченные ранее в переписке, могли быть отозваны.
 
-## Свой домен kugushev-art.ru — статус и как переключить
+## Свой домен kugushev-art.ru — статус
 
-Состояние на 27.12.2026, 20:20 МСК:
+Состояние на 27.12.2026, 20:25 МСК:
 
-- Домен `kugushev-art.ru` куплен на **Beget** (в личном аккаунте пользователя),
+- Домен `kugushev-art.ru` куплен на **Beget** (личный аккаунт пользователя),
   оплачен до 27.12.2027, NS Beget (`ns1.beget.com`, `ns2.beget.com` и др.).
+  WHOIS: `REGISTERED, DELEGATED, UNVERIFIED` (`UNVERIFIED` — норма для нового
+  домена; для продления/операций Beget требует привязать Госуслуги:
+  «Домены» → «Администраторы» → «Привязать Госуслуги», на работу сайта не влияет).
+- Домен зарегистрирован 27.12.2026 16:09 UTC, а делегирование в зоне `.ru`
+  разошлось только около 20:23 МСК (до этого `a.dns.ripn.net` отвечал NXDOMAIN).
+  Сейчас Cloudflare, AdGuard и NS Beget отдают A-записи GitHub. У Google DNS
+  (8.8.8.8 / dns.google) может оставаться закэшированный NXDOMAIN (негативный
+  кэш до ~часа) — это не поломка; проверять через
+  `https://cloudflare-dns.com/dns-query?name=kugushev-art.ru&type=A`.
 - В DNS Beget настроено:
   - A `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
-    `185.199.111.153` (A-запись Beget удалена);
+    `185.199.111.153`;
   - CNAME `www` → `odryaba-cyber.github.io`;
   - MX/SRV/TXT Beget не трогали.
-- **Но домен ещё не делегирован в зоне `.ru`**: WHOIS пишет
-  `REGISTERED, DELEGATED, UNVERIFIED`, однако авторитетный сервер зоны
-  `a.dns.ripn.net` (193.232.128.6) и публичные резолверы отвечают NXDOMAIN.
-  Проверка: `nslookup -type=NS kugushev-art.ru a.dns.ripn.net` (для сравнения
-  `beget.ru` / `yandex.ru` отдают нормально). Поддержка Beget: ждать
-  обновления DNS до 24–48 часов. Это не ошибка GitHub.
-- На время ожидания привязка кастомного домена в GitHub Pages **снята**, а
-  `VITE_BASE_PATH` возвращён на `/kugushev-art/`, чтобы галерея была доступна
-  по `https://odryaba-cyber.github.io/kugushev-art/`. Custom domain в Pages
-  сейчас пуст.
-- `UNVERIFIED` в WHOIS — нормальный статус нового домена. Для продления и
-  операций Beget требует привязать Госуслуги: «Домены» → «Администраторы» →
-  «Привязать Госуслуги». На открытие сайта не влияет.
+- GitHub Pages: source — Actions, Custom domain — `kugushev-art.ru`, сборка идёт
+  с `base: '/'` (без `VITE_BASE_PATH`); `github.io/kugushev-art/` перенаправляет
+  на `https://kugushev-art.ru/`. Файл `CNAME` в репозитории не нужен — домен
+  хранится в настройках Pages.
 
-Когда домен начнёт резолвиться (A-запрос к `a.dns.ripn.net` или DoH отдаёт
-`185.199.10x.153`):
+Если домен или сертификат перестанут работать:
 
-1. В `.github/workflows/deploy.yml` убрать env `VITE_BASE_PATH` у шага
-   `npm run build` (тогда `base` = `'/'`), закоммитить и запушить в `main`.
-2. В GitHub Pages прописать Custom domain: `Settings → Pages → Custom domain`
-   → `kugushev-art.ru`, либо API:
-   `PUT /repos/odryaba-cyber/kugushev-art/pages` с
-   `{"cname":"kugushev-art.ru"}`.
-3. Дождаться успешного workflow (сборка с `base: '/'`).
-4. Дождаться сертификата: `GET /repos/odryaba-cyber/kugushev-art/pages` →
-   `https_certificate.state` = `approved`/`issued`; затем включить HTTPS:
-   `PUT .../pages` с `{"cname":"kugushev-art.ru","https_enforced":true}`
-   (или галочка Enforce HTTPS в настройках).
-5. Проверить `https://kugushev-art.ru/` и `https://www.kugushev-art.ru/` —
-   код 200, грузятся js/css/картинки (`/artworks/...`), нет ошибок в консоли.
-
-Если домен так и не делегируется — писать в поддержку Beget
-(https://cp.beget.com/support) с фактами: домен зарегистрирован
-27.12.2026 16:09 UTC, WHOIS DELEGATED, NS Beget, но `a.dns.ripn.net` отвечает
-NXDOMAIN.
+1. Проверить DNS: `nslookup -type=A kugushev-art.ru ns1.beget.com` (должны быть
+   4 адреса `185.199.10x.153`) и `nslookup -type=NS kugushev-art.ru a.dns.ripn.net`.
+2. Проверить Pages: `GET /repos/odryaba-cyber/kugushev-art/pages` →
+   `cname` = `kugushev-art.ru`; дождаться `https_certificate.state` =
+   `approved`/`issued` и `https_enforced: true` (если нет — `PUT .../pages` с
+   `{"cname":"kugushev-art.ru","https_enforced":true}`).
+3. Проверить сайт: `curl -I https://kugushev-art.ru/` → 200, а также
+   `https://www.kugushev-art.ru/`; картинки должны отдаваться с
+   `https://kugushev-art.ru/artworks/...`.
 
 ## Альтернативный хостинг — Layero
 
