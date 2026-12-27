@@ -1,0 +1,15 @@
+# зависимости и сборка
+node_modules/
+dist/
+.tmp/
+*.tsbuildinfo
+
+# привязка к Layero (создаётся CLI при деплое)
+.layero/
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
