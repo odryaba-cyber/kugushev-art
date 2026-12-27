@@ -161,12 +161,11 @@ Safari и Firefox стоит дополнительно прогнать на р
 ## Публикация на GitHub Pages
 
 Репозиторий: https://github.com/odryaba-cyber/kugushev-art.
-Сайт: https://kugushev-art.ru/ (свой домен, DNS в панели Beget).
-Прежний адрес https://odryaba-cyber.github.io/kugushev-art/ перенаправляет на него.
+Сайт: https://odryaba-cyber.github.io/kugushev-art/.
 
 Пуш в `main` запускает workflow `.github/workflows/deploy.yml`: `npm ci`,
-`npm run build` и публикацию `dist/` на GitHub Pages. В настройках репозитория
-(Settings → Pages) источник — «GitHub Actions», Custom domain — `kugushev-art.ru`.
-Сайт раздаётся из корня, поэтому `base` равен `'/'`; при публикации из подпапки
-задаётся `VITE_BASE_PATH=/<репозиторий>/`. Пути к картинкам учитывают `base`
-через `assetUrl()` в `src/data/artworks.ts`.
+`npm run build` с `VITE_BASE_PATH=/kugushev-art/` и публикацию `dist/` на
+GitHub Pages. В настройках репозитория (Settings → Pages) источник должен быть
+«GitHub Actions». Локальная сборка и Layero по-прежнему собираются с `base: '/'`
+(Layero раздаёт сайт из корня). Пути к картинкам учитывают `base` через
+`assetUrl()` в `src/data/artworks.ts`.

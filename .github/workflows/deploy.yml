@@ -27,8 +27,10 @@ jobs:
 
       - run: npm ci
 
-      # Свой домен kugushev-art.ru раздаётся из корня, поэтому base остаётся '/'
       - run: npm run build
+        env:
+          # Проект-сайт GitHub Pages живёт в /<имя-репозитория>/
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
 
       - uses: actions/configure-pages@v5
 
