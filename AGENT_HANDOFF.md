@@ -87,6 +87,30 @@ https://github.com/odryaba-cyber/kugushev-art/archive/refs/heads/main.zip,
   (в репозитории нет unit-тестов). Минимум перед пушем: `npm run typecheck` и
   `npm run build`.
 
+### Если проект передан архивом
+
+Рядом с архивом `kugushev-art.zip` лежит копия этого файла (`AGENT_HANDOFF.md`).
+Внутри архива — все файлы репозитория из последнего коммита (`git archive`):
+исходники, `public/` с картинками, `package.json`/`package-lock.json`,
+`scripts/`, `.github/workflows/`, `README.md`, `AGENTS.md`, этот файл.
+Внутри **нет** `.git/`, `node_modules/`, `dist/`, `.tmp/` — это нормально.
+
+```powershell
+# распаковать kugushev-art.zip в папку kugushev-art и открыть терминал в ней
+npm ci
+npm run dev        # http://127.0.0.1:5173/
+```
+
+Архив не привязан к git. Если потом нужно пушить изменения в существующий
+репозиторий: проще всего `git clone` (раздел 2) и перенести в клон свои
+изменения. Либо `git init -b main`, `git add -A`, коммит,
+`git remote add origin https://github.com/<владелец>/<репо>.git`, но push в
+уже существующую ветку без общей истории потребует `--force` (перезапишет
+историю) — делать только осознанно. Сайт и домен `kugushev-art.ru` от способа
+передачи файлов не зависят: прод обновляется только при push в `main` в
+`odryaba-cyber/kugushev-art` (или в тот репозиторий, куда перенесёте проект,
+см. раздел 7).
+
 ## 3. Структура проекта
 
 ```
